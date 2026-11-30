@@ -9,10 +9,23 @@
 #SBATCH --output=logs/03_fastqc_trimmed/%x_%A_%a.out
 #SBATCH --error=logs/03_fastqc_trimmed/%x_%A_%a.err
 
-# Adapter/quality trimming of raw reads and QC of trimmed reads
-# Tools: fastp 0.24.1, FastQC 0.12.1 
+# 03_fastqc_trimmed.sh
+# Adapter/quality trimming of raw reads (fastp) and QC of trimmed reads (FastQC)
 
-WORKDIR=/data/users/llarrass/rnaseq
+# One array task per sample (row in metadata/samples.tsv, header skipped)
+# fastp: automatic adapter detection for PE reads, otherwise default quality/length filtering
+
+# Tools: fastp 0.24.1, FastQC 0.12.1 (Apptainer containers)
+# Input: raw_data/<sample>_1/2.fastq.gz, metadata/samples.tsv
+# Output: results/03_trimmed_reads/<sample>_1/2.trimmed.fastq.gz, <sample>_fastp.json/.html
+#         results/03_fastqc_trimmed/<sample>_1/2.trimmed_fastqc.html/.zip
+# Logs: logs/03_fastqc_trimmed/
+
+# Usage: Submit from the project root:
+#   mkdir -p logs/03_fastqc_trimmed
+#   sbatch scripts/03_fastqc_trimmed.sh
+
+WORKDIR=${SLURM_SUBMIT_DIR:-$(pwd)}
 TRIMDIR=$WORKDIR/results/03_trimmed_reads
 QCDIR=$WORKDIR/results/03_fastqc_trimmed
 FASTP_SIF=/containers/apptainer/fastp_0.24.1.sif
