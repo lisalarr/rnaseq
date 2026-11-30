@@ -24,8 +24,16 @@ Sample IDs: [`metadata/samples.tsv`](metadata/samples.tsv)
 
 ## Workflow 
 Adapted from the DifferentialGeneExpression_projects slides provided in the course (slide 5): 
-```
-todo
+```mermaid
+flowchart LR
+    A[Raw reads<br>FASTQ] -->|FastQC, MultiQC| QC1[QC report]
+    A -->|fastp| B[Trimmed reads<br>FASTQ]
+    B -->|FastQC, MultiQC| QC2[QC report]
+    R[Reference genome + annotation<br>Ensembl GRCm39, release 116] --> C
+    B -->|HISAT2, Samtools| C[Alignments<br>BAM]
+    C -->|featureCounts| D[Count table<br>reads per gene]
+    D -->|DESeq2| E[DE genes]
+    E -->|clusterProfiler| F[Enriched GO terms]
 ```
 
 | Step | Description | Tool | Scripts |
@@ -39,6 +47,8 @@ todo
 | Overrepresentation analysis | GO enrichment of DE genes against all measured genes | clusterProfiler, org.Mm.eg.db | |
 
 ## Software and reference
+Cluster tools were run in Apptainer containers from `/containers/apptainer/`. 
+Container paths and Slurm resources are listed in the script headers.
  
 | | Version |
 |---|---|
@@ -46,13 +56,27 @@ todo
 | FastQC | 0.12.1 |
 | MultiQC | 1.33 |
 | fastp | 0.24.1 |
-| HISAT2 / Samtools | 2.2.1 / 1.20 |
+| HISAT2 | 2.2.1 |
+| SamTools | 1.20 |
+| featureCounts | 2.0.6 |
  
-Cluster tools were run in Apptainer containers from `/containers/apptainer/`. Container paths and Slurm resources are listed in the script headers.
- 
-Reference files were downloaded manually from Ensembl release 116 (`Mus_musculus.GRCm39.dna.primary_assembly.fa.gz`, `Mus_musculus.GRCm39.116.gtf.gz`) and verified with `sum` against the Ensembl CHECKSUMS files
+Reference files were downloaded manually from Ensembl release 116 (`Mus_musculus.GRCm39.dna.primary_assembly.fa.gz`, `Mus_musculus.GRCm39.116.gtf.gz`) and verified with `sum` against the Ensembl CHECKSUMS files: 
+
+```bash
+cd reference
+wget https://ftp.ensembl.org/pub/release-116/fasta/mus_musculus/dna/Mus_musculus.GRCm39.dna.primary_assembly.fa.gz
+wget https://ftp.ensembl.org/pub/release-116/gtf/mus_musculus/Mus_musculus.GRCm39.116.gtf.gz
+wget -O CHECKSUMS_fasta https://ftp.ensembl.org/pub/release-116/fasta/mus_musculus/dna/CHECKSUMS
+wget -O CHECKSUMS_gtf https://ftp.ensembl.org/pub/release-116/gtf/mus_musculus/CHECKSUMS
+sum Mus_musculus.GRCm39.dna.primary_assembly.fa.gz # compare with CHECKSUMS_fasta
+sum Mus_musculus.GRCm39.116.gtf.gz # compare with CHECKSUMS_gtf
+gunzip -k *.gz
+```
 
 ## Repository structure 
+Subfolders in `logs/` and `results/` use the same numbers as the scripts that produce them.
+Raw data, reference files, trimmed reads and BAM files are not tracked (see `.gitignore`).
+
 ```
 .
 ├── logs
@@ -91,9 +115,6 @@ Reference files were downloaded manually from Ensembl release 116 (`Mus_musculus
     ├── 06_map.sh
     └── 07_featurecounts.sh
 ```
-
-Subfolders in `logs/` and `results/` use the same numbers as the scripts that produce them.
-Raw data, reference files, trimmed reads and BAM files are not tracked (see `.gitignore`).
 
 ## References 
 - Singhania A, et al. (2019). Transcriptional profiling unveils type I and II interferon networks in blood and tissues across diseases. *Nature Communications* 10, 2887. https://doi.org/10.1038/s41467-019-10601-6.
