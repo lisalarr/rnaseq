@@ -9,12 +9,23 @@
 #SBATCH --output=logs/06_map/%x_%A_%a.out
 #SBATCH --error=logs/06_map/%x_%A_%a.err
 
-# Map trimmed reads to GRCm39 (Ensembl 116), sort and index BAM files
-# Tools: HISAT2 2.2.1, Samtools 1.20
-# One array task per sample (sample IDs from metadata/samples.tsv)
-# SAM output is piped directly into samtools sort (no SAM stored)
+# 06_map.sh
+# Map trimmed reads to the mouse reference genome, convert to BAM, sort and index
 
-WORKDIR=/data/users/llarrass/rnaseq
+# One array task per sample (row in metadata/samples.tsv, header skipped)
+# HISAT2 with strandedness RF (strand-specific library); SAM output is piped directly into
+# samtools sort, which converts to BAM, sorts by coordinate and writes the index in one step (no SAM stored)
+
+# Tools: HISAT2 2.2.1, Samtools 1.20 (Apptainer container)
+# Input: results/03_trimmed_reads/<sample>_1/2.trimmed.fastq.gz, reference/hisat2_index/genome.*.ht2
+# Output: results/06_mapping/<sample>.sorted.bam/.bai, <sample>_hisat2_summary.txt (alignment statistics)
+# Logs: logs/06_map/
+
+# Usage: Submit from the project root after 03_fastqc_trimmed.sh and 05_build.sh have finished:
+#   mkdir -p logs/06_map
+#   sbatch scripts/06_map.sh
+
+WORKDIR=${SLURM_SUBMIT_DIR:-$(pwd)}
 INDEX=$WORKDIR/reference/hisat2_index/genome
 TRIMDIR=$WORKDIR/results/03_trimmed_reads
 OUTDIR=$WORKDIR/results/06_mapping
