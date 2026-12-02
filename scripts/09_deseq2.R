@@ -127,7 +127,7 @@ plot_genes = function(genes, file_name, width) {
   ggsave(file.path(out_dir, file_name), p, width = width, height = 3.5, units = "in")
 }
 
-# Candidate genes from papers
+Candidate genes from papers
 genes_of_interest = c("Gbp2", "Irf7", "Pf4")
 plot_genes(genes_of_interest, "Lung_genes_of_interest.pdf", width = 6.5)
 
