@@ -49,6 +49,8 @@ flowchart LR
 ## Software and reference
 Cluster tools were run in Apptainer containers from `/containers/apptainer/`. 
 Container paths and Slurm resources are listed in the script headers.
+R scripts (08-10) were run locally in RStudio from the project root (and source script 00 each). 
+The count table (results/07_featurecounts/gene_counts.txt) was copied from the cluster to run those scripts. 
  
 | | Version |
 |---|---|
@@ -58,7 +60,7 @@ Container paths and Slurm resources are listed in the script headers.
 | fastp | 0.24.1 |
 | HISAT2 | 2.2.1 |
 | SamTools | 1.20 |
-| featureCounts | 2.0.6 |
+| Subread (featureCounts) | 2.0.6 |
 |R|4.5.2|
 |DESeq2|1.50.2|
 |pheatmap|1.0.13|
