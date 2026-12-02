@@ -64,9 +64,12 @@ The count table (results/07_featurecounts/gene_counts.txt) was copied from the c
 |R|4.5.2|
 |DESeq2|1.50.2|
 |pheatmap|1.0.13|
-|tidyverse (with ggplot2) |2.0.0 (4.0.3)|
+|tidyverse (with ggplot2) |2.0.0 (4.0.4)|
 |showtext|0.9-8|
 |ggrepel|0.9.7|
+|clusterProfiler|4.18.4|
+|org.Mm.eg.db|3.22.0|
+|enrichplot|1.30.5|
  
 Reference files were downloaded manually from Ensembl release 116 (`Mus_musculus.GRCm39.dna.primary_assembly.fa.gz`, `Mus_musculus.GRCm39.116.gtf.gz`) and verified with `sum` against the Ensembl CHECKSUMS files: 
 
@@ -115,14 +118,21 @@ Raw data, reference files, trimmed reads and BAM files are not tracked (see `.gi
 │   ├── 04_multiqc_trimmed
 │   ├── 06_mapping
 │   └── 07_featurecounts
+│   └── 08_exploratory
+│   └── 09_deseq2
+│   └── 10_go_enrichment
 └── scripts
+    ├── 00_plot_setup.R
     ├── 01_fastqc.sh
     ├── 02_multiqc.sh
     ├── 03_fastqc_trimmed.sh
     ├── 04_multiqc_trimmed.sh
     ├── 05_build.sh
     ├── 06_map.sh
-    └── 07_featurecounts.sh
+    ├── 07_featurecounts.sh
+    ├── 08_exploratory_analysis.R
+    └── 09_deseq2.R
+    └── 10_go_enrichment.R
 ```
 
 ## References 
