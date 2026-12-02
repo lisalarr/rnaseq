@@ -8,7 +8,22 @@
 #SBATCH --output=logs/07_featurecounts/%x_%j.out
 #SBATCH --error=logs/07_featurecounts/%x_%j.err
 
-WORKDIR=/data/users/${USER}/rnaseq
+# 07_featurecounts.sh
+# Count read pairs (fragments) per gene from all sorted BAM files
+
+# Paired-end, reversely stranded library (RF = -s 2); reads counted on exons, summarised per gene_id
+# Multimapping and ambiguous fragments are not counted (featureCounts default)
+
+# Tool: featureCounts, Subread 2.0.6 (Apptainer container)
+# Input: results/06_mapping/*.sorted.bam, reference/Mus_musculus.GRCm39.116.gtf
+# Output: results/07_featurecounts/gene_counts.txt (count table), gene_counts.txt.summary (assignment statistics)
+# Logs: logs/07_featurecounts/
+
+# Usage: Submit from the project root after 06_map.sh has finished:
+#   mkdir -p logs/07_featurecounts
+#   sbatch scripts/07_featurecounts.sh
+
+WORKDIR=${SLURM_SUBMIT_DIR:-$(pwd)}
 BAMDIR=${WORKDIR}/results/06_mapping
 GTF=${WORKDIR}/reference/Mus_musculus.GRCm39.116.gtf
 OUTDIR=${WORKDIR}/results/07_featurecounts
@@ -16,48 +31,14 @@ CONTAINER=/containers/apptainer/subread_2.0.6.sif
 
 mkdir -p "${OUTDIR}"
 
-# all sorted bams (= column order in count table)
-BAMS=$(ls ${BAMDIR}/*.sorted.bam)
-echo "Number of BAM files: $(echo ${BAMS} | wc -w)"
-echo "${BAMS}" | tr ' ' '\n'
-
-# log tool version for reproducibility
-apptainer exec --bind /data "${CONTAINER}" featureCounts -v 
-
-# featurecounts 
-apptainer exec --bind /data "${CONTAINER}" \
+apptainer exec --bind /data:/data $CONTAINER \
     featureCounts \
-        -T ${SLURM_CPUS_PER_TASK} \
+        -T $SLURM_CPUS_PER_TASK \
         -p --countReadPairs \
         -s 2 \
         -t exon \
         -g gene_id \
         --extraAttributes gene_name,gene_biotype \
-        -a "${GTF}" \
-        -o "${OUTDIR}/gene_counts.txt" \
-        ${BAMS}
-
-# per-sample summary for the report with proportions relative to all fragments listed in .summary
-awk -F'\t' '
-NR==1 { for (i=2; i<=NF; i++) { n=split($i, p, "/"); s=p[n]; sub(/\.sorted\.bam$/, "", s); name[i]=s }; nc=NF; next }
-{
-  for (i=2; i<=NF; i++) {
-    tot[i] += $i
-    if ($1=="Assigned")                ass[i]=$i
-    if ($1=="Unassigned_Ambiguity")    amb[i]=$i
-    if ($1=="Unassigned_MultiMapping") mm[i]=$i
-    if ($1=="Unassigned_NoFeatures")   nof[i]=$i
-  }
-}
-END {
-  OFS="\t"
-  print "sample","total_fragments","assigned","assigned_pct","ambiguity","ambiguity_pct","multimapping_pct","no_features_pct"
-  for (i=2; i<=nc; i++) {
-    printf "%s\t%d\t%d\t%.2f\t%d\t%.2f\t%.2f\t%.2f\n", name[i], tot[i], ass[i], 100*ass[i]/tot[i], amb[i], 100*amb[i]/tot[i], 100*mm[i]/tot[i], 100*nof[i]/tot[i]
-    sa+=100*ass[i]/tot[i]; sb+=amb[i]; sbp+=100*amb[i]/tot[i]; k++
-  }
-  printf "MEAN\t\t\t%.2f\t%.0f\t%.2f\t\t\n", sa/k, sb/k, sbp/k
-}' "${OUTDIR}/gene_counts.txt.summary" > "${OUTDIR}/featurecounts_summary.tsv"
-
-column -t -s $'\t' "${OUTDIR}/featurecounts_summary.tsv"
-echo "Done."
+        -a $GTF \
+        -o $OUTDIR/gene_counts.txt \
+        $BAMDIR/*.sorted.bam
