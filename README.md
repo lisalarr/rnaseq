@@ -42,9 +42,9 @@ flowchart LR
 | Quality checks | Quality control of raw reads and summary report; adapter trimming and quality filtering plus QC of trimmed reads | FastQC, MultiQC, fastp | [`01_fastqc.sh`](scripts/01_fastqc.sh)<br>[`02_multiqc.sh`](scripts/02_multiqc.sh)<br>[`03_fastqc_trimmed.sh`](scripts/03_fastqc_trimmed.sh)<br>[`04_multiqc_trimmed.sh`](scripts/04_multiqc_trimmed.sh) |
 | Map reads to the reference genome | Download genome + annotation (Ensembl) and verify checksums (manually, see below); build index; map trimmed reads; sort and index BAM files | HISAT2, Samtools | [`05_build.sh`](scripts/05_build.sh)<br>[`06_map.sh`](scripts/06_map.sh) |
 | Count reads per gene | Count reads per gene from all BAM files | featureCounts |[`07_featurecounts.sh`](scripts/07_featurecounts.sh) |
-| Exploratory data analysis | Create DESeqDataSet, variance-stabilising transformation, PCA | DESeq2 | |
-| Differential expression analysis | Extract results for pairwise contrast(s), count up-/down-regulated genes (padj < 0.05), normalised counts of genes of interest | DESeq2 | |
-| Overrepresentation analysis | GO enrichment of DE genes against all measured genes | clusterProfiler, org.Mm.eg.db | |
+| Exploratory data analysis | Create DESeqDataSet, variance-stabilising transformation, PCA | DESeq2 | [`00_plot_setup.R`](scripts/00_plot_setup.R)<br>[`08_exploratory_analysis.R`](scripts/08_exploratory_analysis.R)  |
+| Differential expression analysis | Extract results for pairwise contrast(s), count up-/down-regulated genes (padj < 0.05), normalised counts of genes of interest | DESeq2 |[`09_deseq2.R`](scripts/09_deseq2.R) |
+| Overrepresentation analysis | GO enrichment of DE genes against all measured genes | clusterProfiler, org.Mm.eg.db | [`10_go_enrichment.R`](scripts/10_go_enrichment.R)|
 
 ## Software and reference
 Cluster tools were run in Apptainer containers from `/containers/apptainer/`. 
