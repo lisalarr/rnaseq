@@ -59,6 +59,11 @@ Container paths and Slurm resources are listed in the script headers.
 | HISAT2 | 2.2.1 |
 | SamTools | 1.20 |
 | featureCounts | 2.0.6 |
+|R|4.5.2|
+|DESeq2|1.50.2|
+|pheatmap|1.0.13|
+|tidyverse (with ggplot2) |2.0.0 (4.0.3)|
+|showtext|0.9-8|
  
 Reference files were downloaded manually from Ensembl release 116 (`Mus_musculus.GRCm39.dna.primary_assembly.fa.gz`, `Mus_musculus.GRCm39.116.gtf.gz`) and verified with `sum` against the Ensembl CHECKSUMS files: 
 
