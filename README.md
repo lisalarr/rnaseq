@@ -66,6 +66,7 @@ The count table (results/07_featurecounts/gene_counts.txt) was copied from the c
 |pheatmap|1.0.13|
 |tidyverse (with ggplot2) |2.0.0 (4.0.3)|
 |showtext|0.9-8|
+|ggrepel|0.9.7|
  
 Reference files were downloaded manually from Ensembl release 116 (`Mus_musculus.GRCm39.dna.primary_assembly.fa.gz`, `Mus_musculus.GRCm39.116.gtf.gz`) and verified with `sum` against the Ensembl CHECKSUMS files: 
 
